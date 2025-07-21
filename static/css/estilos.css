@@ -1,0 +1,293 @@
+/* static/css/estilos.css */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #121212;
+    color: #e0e0e0;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* --- CONTENEDOR PRINCIPAL Y DE AUTENTICACIÓN --- */
+.contenedor,
+.auth-container {
+    background: #1e1e1e;
+    width: 90%;
+    max-width: 600px;
+    /* Aumentamos un poco el ancho para los nuevos campos */
+    margin: 20px auto;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    text-align: center;
+}
+
+.auth-container {
+    max-width: 400px;
+    margin-top: 5vh;
+}
+
+h1 {
+    font-size: 2.5em;
+    font-weight: 700;
+    background: -webkit-linear-gradient(45deg, #ff00cc, #3333ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+/* --- ENCABEZADO (BIENVENIDO Y CERRAR SESIÓN) --- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto 15px auto;
+    padding: 10px;
+    background: #1e1e1e;
+    border-radius: 10px;
+    color: #ccc;
+}
+
+.btn-logout {
+    color: #ff00cc;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 5px;
+    transition: background-color 0.3s, text-shadow 0.3s;
+}
+
+.btn-logout:hover {
+    background-color: rgba(255, 0, 204, 0.1);
+    text-shadow: 0 0 5px #ff00cc;
+}
+
+/* --- FORMULARIOS --- */
+form {
+    margin-bottom: 30px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 10px;
+    align-items: center;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="date"],
+select {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #333;
+    border-radius: 10px;
+    background: #252525;
+    color: #e0e0e0;
+    font-size: 1em;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #ff00cc;
+}
+
+form button {
+    padding: 15px 20px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(45deg, #ff00cc, #3333ff);
+    color: white;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+form button:hover {
+    transform: scale(1.05);
+}
+
+/* --- FILTROS Y ORDENAMIENTO --- */
+.filtros {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    align-items: center;
+    color: #888;
+}
+
+.btn-filtro {
+    background: #333;
+    color: #ccc;
+    border: 1px solid #444;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.btn-filtro:hover {
+    background-color: #4d4d4d;
+    border-color: #666;
+    color: white;
+}
+
+/* --- LISTA DE TAREAS --- */
+.lista-tareas {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+}
+
+li {
+    background: #252525;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border-left: 5px solid;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    transition: all 0.3s ease;
+}
+
+li.completada {
+    background: #1a2c2a;
+}
+
+li.completada .texto-tarea {
+    text-decoration: line-through;
+    color: #666;
+}
+
+.tarea-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.detalles {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 0.8em;
+    color: #aaa;
+}
+
+.prioridad-tag {
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.9em;
+}
+
+.acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    border-top: 1px solid #333;
+    padding-top: 10px;
+    margin-top: 5px;
+}
+
+.btn-accion {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: color 0.2s, transform 0.2s;
+}
+
+.btn-accion:hover {
+    transform: scale(1.2);
+}
+
+.btn-accion .fa-check:hover {
+    color: #00e676;
+}
+
+.btn-accion .fa-pen:hover {
+    color: #2196f3;
+}
+
+.btn-accion .fa-trash:hover {
+    color: #f44336;
+}
+
+/* Estilos de prioridad */
+.prioridad-alta {
+    border-left-color: #f44336;
+}
+
+.prioridad-alta .prioridad-tag {
+    background: #f44336;
+    color: white;
+}
+
+.prioridad-media {
+    border-left-color: #ffeb3b;
+}
+
+.prioridad-media .prioridad-tag {
+    background: #ffeb3b;
+    color: #333;
+}
+
+.prioridad-baja {
+    border-left-color: #4caf50;
+}
+
+.prioridad-baja .prioridad-tag {
+    background: #4caf50;
+    color: white;
+}
+
+.no-tareas {
+    border: 2px dashed #444;
+    color: #888;
+    justify-content: center;
+    padding: 25px;
+    text-align: center;
+}
+
+/* --- ESTILOS DE AUTENTICACIÓN --- */
+.auth-container form {
+    flex-direction: column;
+    gap: 20px;
+}
+
+.auth-container p {
+    color: #888;
+}
+
+.auth-container p a {
+    color: #ff00cc;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.flash-messages {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background-color: #f44336;
+    color: white;
+    font-weight: bold;
+}
+
+/* Añade esto al final de tu archivo static/css/estilos.css */
+.btn-filtro.active {
+    background: linear-gradient(45deg, #ff00cc, #3333ff);
+    color: white;
+    border-color: #ff00cc;
+}
