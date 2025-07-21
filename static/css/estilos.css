@@ -1,57 +1,130 @@
-/* static/css/estilos.css */
+/* --- VARIABLES DE TEMA --- */
+:root {
+    --bg-color: #121212;
+    --surface-color: #1e1e1e;
+    --primary-text-color: #e0e0e0;
+    --secondary-text-color: #888;
+    --border-color: #333;
+    --accent-gradient: linear-gradient(45deg, #ff00cc, #3333ff);
+    --accent-color-1: #ff00cc;
+}
+
+body.light-theme {
+    --bg-color: #f0f2f5;
+    --surface-color: #ffffff;
+    --primary-text-color: #1c1e21;
+    --secondary-text-color: #606770;
+    --border-color: #e0e2e7;
+}
+
+/* --- ESTILOS GENERALES Y DE CUERPO --- */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #121212;
-    color: #e0e0e0;
+    background: var(--bg-color);
+    color: var(--primary-text-color);
     margin: 0;
     padding: 20px;
     box-sizing: border-box;
-}
-
-/* --- CONTENEDOR PRINCIPAL Y DE AUTENTICACIÓN --- */
-.contenedor,
-.auth-container {
-    background: #1e1e1e;
-    width: 90%;
-    max-width: 600px;
-    /* Aumentamos un poco el ancho para los nuevos campos */
-    margin: 20px auto;
-    padding: 30px;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    text-align: center;
-}
-
-.auth-container {
-    max-width: 400px;
-    margin-top: 5vh;
+    transition: background-color 0.3s, color 0.3s;
 }
 
 h1 {
     font-size: 2.5em;
     font-weight: 700;
-    background: -webkit-linear-gradient(45deg, #ff00cc, #3333ff);
+    background: var(--accent-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-top: 0;
     margin-bottom: 30px;
 }
 
-/* --- ENCABEZADO (BIENVENIDO Y CERRAR SESIÓN) --- */
+/* --- CONTENEDORES PRINCIPALES --- */
+.contenedor,
+.auth-container {
+    background: var(--surface-color);
+    width: 90%;
+    margin: 20px auto;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    text-align: center;
+}
+
+.contenedor {
+    max-width: 650px;
+}
+
+.auth-container {
+    max-width: 400px;
+    margin-top: 8vh;
+}
+
+
+/* --- ENCABEZADO Y SELECTOR DE TEMA --- */
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    max-width: 600px;
+    max-width: 650px;
     margin: 0 auto 15px auto;
-    padding: 10px;
-    background: #1e1e1e;
+    padding: 10px 20px;
     border-radius: 10px;
-    color: #ccc;
+    background: var(--surface-color);
+}
+
+.theme-switcher {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked+.slider {
+    background-color: var(--accent-color-1);
+}
+
+input:checked+.slider:before {
+    transform: translateX(24px);
 }
 
 .btn-logout {
-    color: #ff00cc;
+    color: var(--accent-color-1);
     text-decoration: none;
     font-weight: bold;
     padding: 8px 12px;
@@ -61,7 +134,7 @@ h1 {
 
 .btn-logout:hover {
     background-color: rgba(255, 0, 204, 0.1);
-    text-shadow: 0 0 5px #ff00cc;
+    text-shadow: 0 0 5px var(--accent-color-1);
 }
 
 /* --- FORMULARIOS --- */
@@ -82,26 +155,32 @@ input[type="date"],
 select {
     width: 100%;
     padding: 15px;
-    border: 2px solid #333;
+    border: 2px solid var(--border-color);
     border-radius: 10px;
     background: #252525;
-    color: #e0e0e0;
+    color: var(--primary-text-color);
     font-size: 1em;
     font-family: inherit;
     box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+
+body.light-theme input,
+body.light-theme select {
+    background: #f0f2f5;
 }
 
 input:focus,
 select:focus {
     outline: none;
-    border-color: #ff00cc;
+    border-color: var(--accent-color-1);
 }
 
 form button {
     padding: 15px 20px;
     border: none;
     border-radius: 10px;
-    background: linear-gradient(45deg, #ff00cc, #3333ff);
+    background: var(--accent-gradient);
     color: white;
     font-size: 1em;
     font-weight: bold;
@@ -121,17 +200,18 @@ form button:hover {
     margin-bottom: 25px;
     flex-wrap: wrap;
     align-items: center;
-    color: #888;
+    color: var(--secondary-text-color);
 }
 
 .btn-filtro {
-    background: #333;
-    color: #ccc;
-    border: 1px solid #444;
+    background: var(--border-color);
+    color: var(--secondary-text-color);
+    border: 1px solid var(--border-color);
     padding: 8px 15px;
     border-radius: 8px;
     cursor: pointer;
-    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    font-weight: 500;
+    transition: all 0.3s;
 }
 
 .btn-filtro:hover {
@@ -140,7 +220,25 @@ form button:hover {
     color: white;
 }
 
-/* --- LISTA DE TAREAS --- */
+.btn-filtro.active {
+    background: var(--accent-gradient);
+    color: white;
+    border-color: var(--accent-color-1);
+}
+
+/* --- LISTA DE TAREAS Y ANIMACIONES --- */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .lista-tareas {
     list-style: none;
     padding: 0;
@@ -148,7 +246,7 @@ form button:hover {
 }
 
 li {
-    background: #252525;
+    background: var(--surface-color);
     padding: 15px 20px;
     margin-bottom: 10px;
     border-radius: 10px;
@@ -157,15 +255,25 @@ li {
     flex-direction: column;
     align-items: stretch;
     transition: all 0.3s ease;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.sortable-ghost {
+    opacity: 0.4;
+    background: #4a4a7a;
 }
 
 li.completada {
     background: #1a2c2a;
 }
 
+body.light-theme li.completada {
+    background: #e8f5e9;
+}
+
 li.completada .texto-tarea {
     text-decoration: line-through;
-    color: #666;
+    color: var(--secondary-text-color);
 }
 
 .tarea-info {
@@ -180,7 +288,7 @@ li.completada .texto-tarea {
     align-items: center;
     gap: 15px;
     font-size: 0.8em;
-    color: #aaa;
+    color: var(--secondary-text-color);
 }
 
 .prioridad-tag {
@@ -190,41 +298,6 @@ li.completada .texto-tarea {
     font-size: 0.9em;
 }
 
-.acciones {
-    display: flex;
-    justify-content: flex-end;
-    gap: 15px;
-    border-top: 1px solid #333;
-    padding-top: 10px;
-    margin-top: 5px;
-}
-
-.btn-accion {
-    background: none;
-    border: none;
-    color: #aaa;
-    font-size: 1.2em;
-    cursor: pointer;
-    transition: color 0.2s, transform 0.2s;
-}
-
-.btn-accion:hover {
-    transform: scale(1.2);
-}
-
-.btn-accion .fa-check:hover {
-    color: #00e676;
-}
-
-.btn-accion .fa-pen:hover {
-    color: #2196f3;
-}
-
-.btn-accion .fa-trash:hover {
-    color: #f44336;
-}
-
-/* Estilos de prioridad */
 .prioridad-alta {
     border-left-color: #f44336;
 }
@@ -252,9 +325,43 @@ li.completada .texto-tarea {
     color: white;
 }
 
+.acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 10px;
+    margin-top: 5px;
+}
+
+.btn-accion {
+    background: none;
+    border: none;
+    color: var(--secondary-text-color);
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: color 0.2s, transform 0.2s;
+}
+
+.btn-accion:hover {
+    transform: scale(1.2);
+}
+
+.btn-accion .fa-check:hover {
+    color: #00e676;
+}
+
+.btn-accion .fa-pen:hover {
+    color: #2196f3;
+}
+
+.btn-accion .fa-trash:hover {
+    color: #f44336;
+}
+
 .no-tareas {
-    border: 2px dashed #444;
-    color: #888;
+    border: 2px dashed var(--border-color);
+    color: var(--secondary-text-color);
     justify-content: center;
     padding: 25px;
     text-align: center;
@@ -267,11 +374,11 @@ li.completada .texto-tarea {
 }
 
 .auth-container p {
-    color: #888;
+    color: var(--secondary-text-color);
 }
 
 .auth-container p a {
-    color: #ff00cc;
+    color: var(--accent-color-1);
     text-decoration: none;
     font-weight: bold;
 }
@@ -283,11 +390,4 @@ li.completada .texto-tarea {
     background-color: #f44336;
     color: white;
     font-weight: bold;
-}
-
-/* Añade esto al final de tu archivo static/css/estilos.css */
-.btn-filtro.active {
-    background: linear-gradient(45deg, #ff00cc, #3333ff);
-    color: white;
-    border-color: #ff00cc;
 }

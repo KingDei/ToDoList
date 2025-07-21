@@ -1,19 +1,36 @@
-// static/js/app.js - VERSIÓN FINAL
 document.addEventListener('DOMContentLoaded', () => {
+    // --- 1. SELECCIÓN DE ELEMENTOS DEL DOM ---
     const taskList = document.getElementById('task-list');
     const addForm = document.getElementById('add-form');
     const taskInput = document.getElementById('task-input');
     const dateInput = document.getElementById('date-input');
     const priorityInput = document.getElementById('priority-input');
     const filtrosContainer = document.querySelector('.filtros');
+    const themeToggle = document.getElementById('theme-toggle');
+
+    // --- 2. INICIALIZACIÓN DE LIBRERÍAS Y ESTADO ---
+    new Sortable(taskList, {
+        animation: 150,
+        ghostClass: 'sortable-ghost'
+    });
+
+    const currentTheme = localStorage.getItem('theme');
+    if (currentTheme) {
+        document.body.classList.add(currentTheme);
+        if (currentTheme === 'light-theme') {
+            themeToggle.checked = true;
+        }
+    }
 
     let currentFiltro = 'todos';
     let currentOrden = 'defecto';
 
+    // --- 3. FUNCIONES PRINCIPALES ---
     const renderTareas = (tareas) => {
         taskList.innerHTML = '';
         if (tareas.length === 0) {
-            taskList.innerHTML = '<li class="no-tareas">No hay tareas que mostrar.</li>'; return;
+            taskList.innerHTML = '<li class="no-tareas">No hay tareas que mostrar.</li>';
+            return;
         }
         tareas.forEach(t => {
             const li = document.createElement('li');
@@ -38,25 +55,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const cargarTareas = async () => {
         const response = await fetch(`/api/tareas?filtro=${currentFiltro}&orden=${currentOrden}`);
-        if (response.status === 401) { window.location.href = '/login'; return; }
+        if (response.status === 401) {
+            window.location.href = '/login';
+            return;
+        }
         const data = await response.json();
         renderTareas(data.tareas);
     };
 
+    // --- 4. MANEJADORES DE EVENTOS ---
     addForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const response = await fetch('/api/agregar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                tarea: taskInput.value.trim(),
-                fecha: dateInput.value,
-                prioridad: priorityInput.value
-            })
-        });
-        const data = await response.json();
-        renderTareas(data.tareas);
-        addForm.reset();
+        const textoTarea = taskInput.value.trim();
+        if (textoTarea) {
+            await fetch('/api/agregar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    tarea: textoTarea,
+                    fecha: dateInput.value,
+                    prioridad: priorityInput.value
+                })
+            });
+            addForm.reset();
+            cargarTareas();
+        }
     });
 
     taskList.addEventListener('click', async (e) => {
@@ -65,58 +88,56 @@ document.addEventListener('DOMContentLoaded', () => {
         const li = target.closest('li');
         const id = li.dataset.id;
         let url = '';
+
         if (target.classList.contains('btn-completar')) url = `/api/completar/${id}`;
         if (target.classList.contains('btn-eliminar')) url = `/api/eliminar/${id}`;
+
         if (target.classList.contains('btn-editar')) {
-            // Un sistema de edición más complejo sería ideal, pero prompt es simple
             const textoActual = li.querySelector('.texto-tarea').textContent;
             const nuevoTexto = prompt('Edita tu tarea:', textoActual);
-            if (nuevoTexto && nuevoTexto.trim() !== textoActual) {
-                const editResponse = await fetch(`/api/editar/${id}`, {
+            if (nuevoTexto && nuevoTexto.trim() && nuevoTexto.trim() !== textoActual) {
+                await fetch(`/api/editar/${id}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ texto: nuevoTexto.trim() }) // Simplificado
+                    body: JSON.stringify({ texto: nuevoTexto.trim() })
                 });
-                const data = await editResponse.json();
-                renderTareas(data.tareas);
+                cargarTareas();
             }
             return;
         }
         if (url) {
-            const response = await fetch(url, { method: 'POST' });
-            const data = await response.json();
-            renderTareas(data.tareas);
+            await fetch(url, { method: 'POST' });
+            cargarTareas();
         }
     });
 
-    // Busca esta sección en tu app.js
-    // Reemplaza con esta versión
     filtrosContainer.addEventListener('click', (e) => {
         const target = e.target.closest('.btn-filtro');
         if (!target) return;
 
-        // Si se hizo clic en un botón de filtro de estado
         if (target.dataset.filtro) {
-            // Quita la clase 'active' de todos los botones de filtro de estado
             filtrosContainer.querySelectorAll('[data-filtro]').forEach(btn => btn.classList.remove('active'));
             currentFiltro = target.dataset.filtro;
         }
-        // Si se hizo clic en un botón de ordenamiento
         if (target.dataset.orden) {
-            // Quita la clase 'active' de todos los botones de ordenamiento
             filtrosContainer.querySelectorAll('[data-orden]').forEach(btn => btn.classList.remove('active'));
             currentOrden = target.dataset.orden;
         }
-
-        // Añade la clase 'active' solo al botón que se acaba de presionar
         target.classList.add('active');
-
         cargarTareas();
     });
 
-    // Para que los botones por defecto aparezcan activos al cargar la página
+    themeToggle.addEventListener('change', function () {
+        document.body.classList.toggle('light-theme');
+        if (document.body.classList.contains('light-theme')) {
+            localStorage.setItem('theme', 'light-theme');
+        } else {
+            localStorage.removeItem('theme');
+        }
+    });
+
+    // --- 5. CARGA INICIAL ---
     document.querySelector('[data-filtro="todos"]').classList.add('active');
     document.querySelector('[data-orden="defecto"]').classList.add('active');
-
     cargarTareas();
 });
