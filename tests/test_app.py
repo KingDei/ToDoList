@@ -19,6 +19,8 @@ def client():
 def csrf_token(client, path):
     response = client.get(path)
     match = re.search(rb'name="csrf_token" value="([^"]+)"', response.data)
+    if not match:
+        match = re.search(rb'<meta name="csrf-token" content="([^"]+)"', response.data)
     assert match, f"CSRF token missing from {path}"
     return match.group(1).decode()
 
@@ -40,7 +42,7 @@ def test_tasks_require_authentication(client):
 def test_user_can_register_login_and_create_task(client):
     register(client)
     login(client)
-    response = client.post("/api/agregar", json={"tarea": "Write documentation", "prioridad": "Alta"}, headers={"X-CSRFToken": csrf_token(client, "/login")})
+    response = client.post("/api/agregar", json={"tarea": "Write documentation", "prioridad": "Alta"}, headers={"X-CSRFToken": csrf_token(client, "/")})
     assert response.status_code == 201
     assert response.get_json()["tareas"][0]["texto"] == "Write documentation"
 
