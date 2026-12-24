@@ -20,7 +20,7 @@
             <i class="fas fa-moon"></i>
         </div>
         <span>Bienvenido, <strong>{{ username }}</strong></span>
-        <a href="{{ url_for('logout') }}" class="btn-logout">Cerrar Sesión</a>
+        <form method="post" action="{{ url_for('logout') }}" class="logout-form"><button type="submit" class="btn-logout">Cerrar Sesión</button></form>
     </div>
 
     <div class="contenedor">
