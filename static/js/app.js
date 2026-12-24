@@ -26,6 +26,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentOrden = 'defecto';
 
     // --- 3. FUNCIONES PRINCIPALES ---
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+    const apiFetch = (url, options = {}) => {
+        const headers = new Headers(options.headers || {});
+        if (options.method && options.method.toUpperCase() !== 'GET' && csrfToken) {
+            headers.set('X-CSRFToken', csrfToken);
+        }
+        return fetch(url, { ...options, headers });
+    };
+
+    const showError = (message) => {
+        window.alert(message || 'No se pudo completar la operación. Inténtalo de nuevo.');
+    };
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[character]);
@@ -58,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const cargarTareas = async () => {
-        const response = await fetch(`/api/tareas?filtro=${currentFiltro}&orden=${currentOrden}`);
+        const response = await apiFetch(`/api/tareas?filtro=${currentFiltro}&orden=${currentOrden}`);
         if (response.status === 401) {
             window.location.href = '/login';
             return;
@@ -72,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const textoTarea = taskInput.value.trim();
         if (textoTarea) {
-            await fetch('/api/agregar', {
+            const response = await apiFetch('/api/agregar', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -100,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const textoActual = li.querySelector('.texto-tarea').textContent;
             const nuevoTexto = prompt('Edita tu tarea:', textoActual);
             if (nuevoTexto && nuevoTexto.trim() && nuevoTexto.trim() !== textoActual) {
-                await fetch(`/api/editar/${id}`, {
+                const response = await apiFetch(`/api/editar/${id}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ texto: nuevoTexto.trim() })
