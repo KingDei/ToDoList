@@ -40,7 +40,7 @@ def test_tasks_require_authentication(client):
 def test_user_can_register_login_and_create_task(client):
     register(client)
     login(client)
-    token = csrf_token(client, "/") if False else None\n    response = client.post("/api/agregar", json={"tarea": "Write documentation", "prioridad": "Alta"}, headers={"X-CSRFToken": csrf_token(client, "/login")})
+    response = client.post("/api/agregar", json={"tarea": "Write documentation", "prioridad": "Alta"}, headers={"X-CSRFToken": csrf_token(client, "/login")})
     assert response.status_code == 201
     assert response.get_json()["tareas"][0]["texto"] == "Write documentation"
 
@@ -49,7 +49,7 @@ def test_users_cannot_read_each_others_tasks(client):
     register(client, "alice")
     login(client, "alice")
     client.post("/api/agregar", json={"tarea": "Alice private task", "prioridad": "Media"}, headers={"X-CSRFToken": csrf_token(client, "/login")})
-    client.post("/logout")
+    client.post("/logout", headers={"X-CSRFToken": csrf_token(client, "/login")})
     register(client, "bob")
     login(client, "bob")
     response = client.get("/api/tareas")
