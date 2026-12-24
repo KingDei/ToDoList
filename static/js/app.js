@@ -76,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (!response.ok) { showError('No se pudieron cargar las tareas.'); return; }
+        if (!response.ok) { showError('No se pudieron cargar las tareas.'); return; }
         const data = await response.json();
         renderTareas(data.tareas);
     };
@@ -94,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     prioridad: priorityInput.value
                 })
             });
+            if (!response.ok) { const error = await response.json(); showError(error.error); return; }
             if (!response.ok) { const error = await response.json(); showError(error.error); return; }
             addForm.reset();
             cargarTareas();
@@ -119,6 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ texto: nuevoTexto.trim() })
                 });
+                if (!response.ok) { const error = await response.json(); showError(error.error); return; }
                 if (!response.ok) { const error = await response.json(); showError(error.error); return; }
                 cargarTareas();
             }
