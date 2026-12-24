@@ -57,6 +57,13 @@ def test_users_cannot_read_each_others_tasks(client):
     assert response.get_json()["tareas"] == []
 
 
+def test_api_rejects_requests_without_csrf_token(client):
+    register(client)
+    login(client)
+    response = client.post("/api/agregar", json={"tarea": "forged request", "prioridad": "Alta"})
+    assert response.status_code == 400
+
+
 def test_task_text_is_validated(client):
     register(client)
     login(client)
