@@ -26,6 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentOrden = 'defecto';
 
     // --- 3. FUNCIONES PRINCIPALES ---
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+
     const renderTareas = (tareas) => {
         taskList.innerHTML = '';
         if (tareas.length === 0) {
@@ -38,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
             li.dataset.id = t.id;
             li.innerHTML = `
                 <div class="tarea-info">
-                    <span class="texto-tarea">${t.texto}</span>
+                    <span class="texto-tarea">${escapeHtml(t.texto)}</span>
                     <div class="detalles">
                         ${t.fecha_vencimiento ? `<span class="fecha"><i class="far fa-calendar-alt"></i> ${t.fecha_vencimiento}</span>` : ''}
                         <span class="prioridad-tag">${t.prioridad}</span>
