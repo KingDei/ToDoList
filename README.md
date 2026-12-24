@@ -44,7 +44,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set a unique `SECRET_KEY` in your environment before using the application beyond local development. The app reads environment variables directly; the `.env.example` file is a template, not an automatically loaded configuration file.
+Set a unique `SECRET_KEY` in your environment before using the application beyond local development. The app loads environment variables from `.env` when that file is present. Never commit your real `.env` file.
 
 Initialize the database and start the server:
 
