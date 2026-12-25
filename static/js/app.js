@@ -9,9 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('theme-toggle');
 
     // --- 2. INICIALIZACIÓN DE LIBRERÍAS Y ESTADO ---
-    if (window.Sortable) {
+    const enableDrag = () => {
         new window.Sortable(taskList, { animation: 150, ghostClass: 'sortable-ghost' });
-    }
+    };
+    if (window.Sortable) enableDrag();
+    else document.querySelector('script[integrity]').addEventListener('load', enableDrag);
 
     const currentTheme = localStorage.getItem('theme');
     if (currentTheme) {
@@ -55,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="tarea-info">
                     <span class="texto-tarea">${escapeHtml(t.texto)}</span>
                     <div class="detalles">
-                        ${t.fecha_vencimiento ? `<span class="fecha"><i class="far fa-calendar-alt"></i> ${t.fecha_vencimiento}</span>` : ''}
+                        ${t.fecha_vencimiento ? `<span class="fecha">${t.fecha_vencimiento}</span>` : ''}
                         <span class="prioridad-tag">${t.prioridad}</span>
                     </div>
                 </div>
@@ -68,7 +70,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    let latestRequest = 0;
     const cargarTareas = async () => {
+        const requestId = ++latestRequest;
         const response = await apiFetch(`/api/tareas?filtro=${currentFiltro}&orden=${currentOrden}`);
         if (response.status === 401) {
             window.location.href = '/login';
@@ -76,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (!response.ok) { showError('No se pudieron cargar las tareas.'); return; }
         const data = await response.json();
-        renderTareas(data.tareas);
+        if (requestId === latestRequest) renderTareas(data.tareas);
     };
 
     // --- 4. MANEJADORES DE EVENTOS ---

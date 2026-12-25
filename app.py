@@ -19,6 +19,7 @@ INSTANCE_DIR.mkdir(exist_ok=True)
 
 app = Flask(__name__, instance_path=str(INSTANCE_DIR))
 app.config.update(
+    MAX_CONTENT_LENGTH=64 * 1024,
     SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
     SQLALCHEMY_DATABASE_URI=os.environ.get(
         "DATABASE_URL", f"sqlite:///{INSTANCE_DIR / 'taskflow.db'}"
@@ -64,13 +65,28 @@ def init_db():
     db.create_all()
 
 
+@app.after_request
+def protect_response(response):
+    if request.endpoint != "static":
+        response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "same-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+    )
+    return response
+
+
 def current_user_id():
     return session.get("user_id")
 
 
 def parse_task_date(value):
-    if not value:
+    if value is None or value == "":
         return None
+    if not isinstance(value, str):
+        raise ValueError("Fecha no válida.")
     try:
         return datetime.strptime(value, "%Y-%m-%d").date()
     except (TypeError, ValueError):
@@ -177,12 +193,14 @@ def obtener_tareas():
 def agregar():
     if not current_user_id():
         return jsonify(error="No autorizado"), 401
-    data = request.get_json(silent=True) or {}
-    texto = (data.get("tarea") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("tarea"), str):
+        return jsonify(error="Se requiere una tarea en formato de texto."), 400
+    texto = data["tarea"].strip()
     prioridad = data.get("prioridad", "Media")
     if not texto or len(texto) > 200:
         return jsonify(error="La tarea debe tener entre 1 y 200 caracteres."), 400
-    if prioridad not in {"Alta", "Media", "Baja"}:
+    if prioridad not in ("Alta", "Media", "Baja"):
         return jsonify(error="Prioridad no válida."), 400
     try:
         due_date = parse_task_date(data.get("fecha"))
@@ -225,12 +243,14 @@ def editar(task_id):
     if not current_user_id():
         return jsonify(error="No autorizado"), 401
     task = Tarea.query.filter_by(id=task_id, user_id=current_user_id()).first_or_404()
-    data = request.get_json(silent=True) or {}
-    texto = (data.get("texto") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("texto"), str):
+        return jsonify(error="Se requiere una tarea en formato de texto."), 400
+    texto = data["texto"].strip()
     prioridad = data.get("prioridad", task.prioridad)
     if not texto or len(texto) > 200:
         return jsonify(error="La tarea debe tener entre 1 y 200 caracteres."), 400
-    if prioridad not in {"Alta", "Media", "Baja"}:
+    if prioridad not in ("Alta", "Media", "Baja"):
         return jsonify(error="Prioridad no válida."), 400
     try:
         due_date = parse_task_date(data["fecha"]) if "fecha" in data else task.fecha_vencimiento

@@ -4,7 +4,7 @@
 
 **TaskFlow** is an open-source task management application evolving from the original KingDei ToDoList project. It is being developed as a practical, self-hostable productivity tool.
 
-> Project status: early development. Features and APIs may change.
+> Version 1.0.0 · Local and self-hosted use. See [release notes](CHANGELOG.md).
 
 ## Current features
 
@@ -29,7 +29,7 @@
 ## Run locally
 
 ```bash
-git clone -b feat/taskflow-foundation https://github.com/KingDei/ToDoList.git
+git clone https://github.com/KingDei/ToDoList.git
 cd ToDoList
 python -m venv .venv
 ```

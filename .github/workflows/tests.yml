@@ -37,3 +37,20 @@ jobs:
       - name: Show server logs
         if: failure()
         run: docker compose logs web
+
+  release-v1:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release TaskFlow v1.0.0 (#1)')
+    needs: [test, container]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish TaskFlow v1.0.0 from the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "TaskFlow v1.0.0" --notes-file CHANGELOG.md
+          gh release view v1.0.0 --json url,tagName,isDraft

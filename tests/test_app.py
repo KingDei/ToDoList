@@ -104,3 +104,26 @@ def test_edit_preserves_date_until_explicitly_cleared(client):
     assert task["fecha_vencimiento"] == "2030-01-02"
     cleared = client.post(url, json={"texto": "New plan", "fecha": ""}, headers=headers)
     assert not cleared.get_json()["tareas"][0]["fecha_vencimiento"]
+
+
+
+def test_malformed_task_payloads(client):
+    register(client)
+    login(client)
+    headers = {"X-CSRFToken": csrf_token(client, "/")}
+    added = client.post("/api/agregar", json={"tarea": "Original"}, headers=headers)
+    task_id = added.get_json()["tareas"][0]["id"]
+    for url, key in [("/api/agregar", "tarea"), (f"/api/editar/{task_id}", "texto")]:
+        for payload in [[1], {key: 4}, {key: "test", "prioridad": []}, {key: "x", "fecha": False}]:
+            result = client.post(url, json=payload, headers=headers)
+            assert result.status_code == 400 and result.is_json
+    assert [t["texto"] for t in client.get("/api/tareas").get_json()["tareas"]] == ["Original"]
+
+
+def test_private_response_headers(client):
+    register(client)
+    login(client)
+    for path in ("/", "/api/tareas"):
+        response = client.get(path)
+        assert response.headers["Cache-Control"] == "no-store"
+        assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]

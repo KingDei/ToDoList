@@ -6,10 +6,10 @@ TaskFlow permite organizar tareas por fecha, prioridad y estado. Cada cuenta tie
 
 ## Preparación
 
-Para probar la versión en revisión, clona la rama del PR.
+Clona el repositorio para instalar TaskFlow.
 
 ```bash
-git clone -b feat/taskflow-foundation https://github.com/KingDei/ToDoList.git
+git clone https://github.com/KingDei/ToDoList.git
 cd ToDoList
 cp .env.example .env
 ```
