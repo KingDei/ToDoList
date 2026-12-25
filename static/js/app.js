@@ -9,10 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('theme-toggle');
 
     // --- 2. INICIALIZACIÓN DE LIBRERÍAS Y ESTADO ---
-    new Sortable(taskList, {
-        animation: 150,
-        ghostClass: 'sortable-ghost'
-    });
+    if (window.Sortable) {
+        new window.Sortable(taskList, { animation: 150, ghostClass: 'sortable-ghost' });
+    }
 
     const currentTheme = localStorage.getItem('theme');
     if (currentTheme) {
@@ -61,9 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </div>
                 <div class="acciones">
-                    <button class="btn-accion btn-completar"><i class="fas fa-check"></i></button>
-                    <button class="btn-accion btn-editar"><i class="fas fa-pen"></i></button>
-                    <button class="btn-accion btn-eliminar"><i class="fas fa-trash"></i></button>
+                    <button class="btn-accion btn-completar" aria-label="${t.completada ? 'Reabrir' : 'Completar'}" title="${t.completada ? 'Reabrir' : 'Completar'}">✓</button>
+                    <button class="btn-accion btn-editar" aria-label="Editar" title="Editar">✎</button>
+                    <button class="btn-accion btn-eliminar" aria-label="Eliminar" title="Eliminar">×</button>
                 </div>`;
             taskList.appendChild(li);
         });

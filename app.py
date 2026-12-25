@@ -58,6 +58,12 @@ class Tarea(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), nullable=False)
 
 
+@app.cli.command("init-db")
+def init_db():
+    """Create missing tables without deleting existing records."""
+    db.create_all()
+
+
 def current_user_id():
     return session.get("user_id")
 

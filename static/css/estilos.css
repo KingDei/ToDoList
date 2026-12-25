@@ -391,3 +391,22 @@ li.completada .texto-tarea {
     color: white;
     font-weight: bold;
 }
+
+.auth-container form { display: flex; }
+.logout-form { margin: 0; }
+.logout-form button { background: transparent; border: 1px solid var(--border-color); }
+.header, .tarea-info { gap: 12px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.header > span, .texto-tarea { min-width: 0; }
+.form-grid > * { min-width: 0; }
+.btn-accion { min-width: 44px; min-height: 44px; font-size: 1.5rem; color: var(--primary-text-color); }
+.switch:focus-within { outline: 2px solid var(--primary-text-color); }
+@media (max-width: 760px) {
+    body { padding: 12px; }
+    .auth-container, .contenedor, .header { box-sizing: border-box; width: 100%; padding: 16px; }
+    .header > span { order: 1; width: 100%; }
+    h1 { font-size: 1.8rem; }
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
+    .filtros > span { width: 100%; margin: 0 !important; }
+    .filtros { gap: 6px; }
+    .btn-filtro { padding: 10px 7px; }
+}
