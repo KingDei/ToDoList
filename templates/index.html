@@ -4,37 +4,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>⚡ To-Do List Avanzada ⚡</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>TaskFlow · Mis tareas</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 
 <body>
     <div class="header">
+        <b class="brand">TaskFlow</b>
         <div class="theme-switcher">
-            <i class="fas fa-sun"></i>
             <label class="switch">
-                <input type="checkbox" id="theme-toggle">
+                <input type="checkbox" id="theme-toggle" aria-label="Tema claro">
                 <span class="slider round"></span>
             </label>
-            <i class="fas fa-moon"></i>
         </div>
-        <span>Bienvenido, <strong>{{ username }}</strong></span>
-        <a href="{{ url_for('logout') }}" class="btn-logout">Cerrar Sesión</a>
+        <span><strong>{{ username }}</strong></span>
+        <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-logout">Salir</button>
+        </form>
     </div>
 
     <div class="contenedor">
-        <h1>Mi Lista de Tareas</h1>
+        <h1>Mis tareas</h1>
         <form id="add-form">
             <div class="form-grid">
-                <input type="text" id="task-input" name="tarea" placeholder="Añadir nueva tarea..." required>
-                <input type="date" id="date-input" name="fecha">
-                <select id="priority-input" name="prioridad">
+                <input type="text" id="task-input" maxlength="200" aria-label="Nueva tarea" name="tarea" placeholder="Añadir nueva tarea..." required>
+                <input type="date" id="date-input" aria-label="Vencimiento" name="fecha">
+                <select id="priority-input" aria-label="Prioridad" name="prioridad">
                     <option value="Media">Prioridad Media</option>
                     <option value="Alta">Prioridad Alta</option>
                     <option value="Baja">Prioridad Baja</option>
                 </select>
-                <button type="submit">Agregar</button>
+                <button type="submit">＋ Agregar</button>
             </div>
         </form>
 
@@ -43,7 +45,7 @@
             <button class="btn-filtro" data-orden="defecto">Recientes</button>
             <button class="btn-filtro" data-orden="prioridad">Prioridad</button>
             <button class="btn-filtro" data-orden="fecha">Fecha</button>
-            <span style="margin-left: 20px;">Mostrar:</span>
+            <span class="filter-label">Mostrar:</span>
             <button class="btn-filtro" data-filtro="todos">Todos</button>
             <button class="btn-filtro" data-filtro="pendientes">Pendientes</button>
             <button class="btn-filtro" data-filtro="completadas">Completadas</button>
@@ -53,7 +55,7 @@
         </ul>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <script async integrity="sha384-HZZ/fukV+9G8gwTNjN7zQDG0Sp7MsZy5DDN6VfY3Be7V9dvQpEpR2jF2HlyFUUjU" crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 

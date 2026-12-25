@@ -9,10 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('theme-toggle');
 
     // --- 2. INICIALIZACIÓN DE LIBRERÍAS Y ESTADO ---
-    new Sortable(taskList, {
-        animation: 150,
-        ghostClass: 'sortable-ghost'
-    });
+    const enableDrag = () => {
+        new window.Sortable(taskList, { animation: 150, ghostClass: 'sortable-ghost' });
+    };
+    if (window.Sortable) enableDrag();
+    else document.querySelector('script[integrity]').addEventListener('load', enableDrag);
 
     const currentTheme = localStorage.getItem('theme');
     if (currentTheme) {
@@ -26,6 +27,22 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentOrden = 'defecto';
 
     // --- 3. FUNCIONES PRINCIPALES ---
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+    const apiFetch = (url, options = {}) => {
+        const headers = new Headers(options.headers || {});
+        if (options.method && options.method.toUpperCase() !== 'GET' && csrfToken) {
+            headers.set('X-CSRFToken', csrfToken);
+        }
+        return fetch(url, { ...options, headers });
+    };
+
+    const showError = (message) => {
+        window.alert(message || 'No se pudo completar la operación. Inténtalo de nuevo.');
+    };
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+
     const renderTareas = (tareas) => {
         taskList.innerHTML = '';
         if (tareas.length === 0) {
@@ -38,29 +55,32 @@ document.addEventListener('DOMContentLoaded', () => {
             li.dataset.id = t.id;
             li.innerHTML = `
                 <div class="tarea-info">
-                    <span class="texto-tarea">${t.texto}</span>
+                    <span class="texto-tarea">${escapeHtml(t.texto)}</span>
                     <div class="detalles">
-                        ${t.fecha_vencimiento ? `<span class="fecha"><i class="far fa-calendar-alt"></i> ${t.fecha_vencimiento}</span>` : ''}
+                        ${t.fecha_vencimiento ? `<span class="fecha">${t.fecha_vencimiento}</span>` : ''}
                         <span class="prioridad-tag">${t.prioridad}</span>
                     </div>
                 </div>
                 <div class="acciones">
-                    <button class="btn-accion btn-completar"><i class="fas fa-check"></i></button>
-                    <button class="btn-accion btn-editar"><i class="fas fa-pen"></i></button>
-                    <button class="btn-accion btn-eliminar"><i class="fas fa-trash"></i></button>
+                    <button class="btn-accion btn-completar" aria-label="${t.completada ? 'Reabrir' : 'Completar'}" title="${t.completada ? 'Reabrir' : 'Completar'}">✓</button>
+                    <button class="btn-accion btn-editar" aria-label="Editar" title="Editar">✎</button>
+                    <button class="btn-accion btn-eliminar" aria-label="Eliminar" title="Eliminar">×</button>
                 </div>`;
             taskList.appendChild(li);
         });
     };
 
+    let latestRequest = 0;
     const cargarTareas = async () => {
-        const response = await fetch(`/api/tareas?filtro=${currentFiltro}&orden=${currentOrden}`);
+        const requestId = ++latestRequest;
+        const response = await apiFetch(`/api/tareas?filtro=${currentFiltro}&orden=${currentOrden}`);
         if (response.status === 401) {
             window.location.href = '/login';
             return;
         }
+        if (!response.ok) { showError('No se pudieron cargar las tareas.'); return; }
         const data = await response.json();
-        renderTareas(data.tareas);
+        if (requestId === latestRequest) renderTareas(data.tareas);
     };
 
     // --- 4. MANEJADORES DE EVENTOS ---
@@ -68,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const textoTarea = taskInput.value.trim();
         if (textoTarea) {
-            await fetch('/api/agregar', {
+            const response = await apiFetch('/api/agregar', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -77,6 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     prioridad: priorityInput.value
                 })
             });
+            if (!response.ok) { const error = await response.json().catch(() => ({})); showError(error.error || 'No se pudo guardar la tarea.'); return; }
             addForm.reset();
             cargarTareas();
         }
@@ -96,17 +117,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const textoActual = li.querySelector('.texto-tarea').textContent;
             const nuevoTexto = prompt('Edita tu tarea:', textoActual);
             if (nuevoTexto && nuevoTexto.trim() && nuevoTexto.trim() !== textoActual) {
-                await fetch(`/api/editar/${id}`, {
+                const response = await apiFetch(`/api/editar/${id}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ texto: nuevoTexto.trim() })
                 });
+                if (!response.ok) { const error = await response.json().catch(() => ({})); showError(error.error || 'No se pudo guardar la tarea.'); return; }
                 cargarTareas();
             }
             return;
         }
         if (url) {
-            await fetch(url, { method: 'POST' });
+            const response = await apiFetch(url, { method: 'POST' });
+            if (!response.ok) { showError('No se pudo actualizar la tarea.'); return; }
             cargarTareas();
         }
     });
