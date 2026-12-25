@@ -227,7 +227,7 @@ def editar(task_id):
     if prioridad not in {"Alta", "Media", "Baja"}:
         return jsonify(error="Prioridad no válida."), 400
     try:
-        due_date = parse_task_date(data.get("fecha"))
+        due_date = parse_task_date(data["fecha"]) if "fecha" in data else task.fecha_vencimiento
     except ValueError as error:
         return jsonify(error=str(error)), 400
     task.texto = texto
